@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coach entraînement</title>
-<meta name="claude:search" content="Application de coaching sportif : on choisit ses sports (natation, cyclisme, course, trail, musculation), le nombre de séances par semaine et ses objectifs, et un coach IA interne génère chaque semaine un plan d'entraînement différent. Les séances de musculation détaillent exercices, séries, temps de récupération et durée, avec un schéma du corps humain où les muscles travaillés sont en rouge. On peut aussi composer soi-même son programme en choisissant ses jours. Chaque séance peut être modifiée, ajoutée ou supprimée. Une bibliothèque de plus de 100 exercices et machines montre pour chacun un schéma départ-arrivée avec les muscles travaillés en rouge. Inclut un carnet d'entraînement et un chrono de récupération.">
+<meta name="claude:search" content="Application de coaching sportif : on choisit ses sports (natation, cyclisme, course, trail, musculation), le nombre de séances par semaine et ses objectifs, et un coach IA interne génère chaque semaine un plan d'entraînement différent. Les séances de musculation détaillent exercices, séries, temps de récupération et durée, avec un schéma du corps humain où les muscles travaillés sont en rouge. On peut aussi composer soi-même son programme en choisissant ses jours. Chaque séance peut être modifiée, ajoutée ou supprimée, composée par le coach IA, enregistrée comme modèle et reprogrammée à une autre date. Une bibliothèque de plus de 100 exercices et machines montre pour chacun un schéma départ-arrivée avec les muscles travaillés en rouge. Inclut un carnet d'entraînement et un chrono de récupération.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -118,6 +118,17 @@ button.day{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}
 button.day:hover{outline:2px solid var(--line)}
 .once{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px;min-height:44px}
 .once input{width:20px;height:20px;accent-color:var(--blue)}
+.aibox{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--lime);color:#12141a;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end}
+.aibox b{font:700 19px "Barlow Condensed",sans-serif;width:100%}
+.aibox label{display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600}
+.aibox select{background:#fff;color:#12141a;border-color:#12141a33;min-width:150px}
+.aibox .btn{border-color:#12141a;color:#12141a}
+.advice{margin:8px 0 0;padding-left:20px}.advice li{margin:2px 0}
+.model{display:grid;grid-template-columns:6px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.model .bar{border-radius:3px}
+.model .row{gap:8px}
+.model input[type=text]{font-weight:600}
+.model input[type=date]{max-width:180px}
 .foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
 /* profil */
 fieldset{border:0;padding:0;margin:0 0 26px}
@@ -214,6 +225,9 @@ textarea{min-height:80px}
     </div>
     <div id="sessions"></div>
     <button class="btn" id="addS">+ Ajouter une séance</button>
+    <h3 style="margin-top:34px">Mes modèles de séance</h3>
+    <p class="muted small" style="margin:4px 0 10px">Enregistrez une séance comme modèle (bouton sous chaque séance ou dans le carnet), puis reprogrammez-la à la date de votre choix.</p>
+    <div id="models"></div>
     </div>
   </section>
 
@@ -614,7 +628,13 @@ const TPL={
  bas:{n:'Bas du corps',s:['squat','hinge','unilat','ischio_iso','quad_iso','fessiers','mollets','core']},
  push:{n:'Push — poussée',s:['pecs','epaules','pecs','epaules_iso','triceps','triceps','core']},
  pull:{n:'Pull — tirage',s:['dos_v','dos_h','epaules_iso','traps','biceps','biceps','core']},
- legs:{n:'Legs — jambes',s:['squat','hinge','unilat','fessiers','ischio_iso','mollets','core']}
+ legs:{n:'Legs — jambes',s:['squat','hinge','unilat','fessiers','ischio_iso','mollets','core']},
+ pecs:{n:'Pectoraux',s:['pecs','G:Pectoraux','G:Pectoraux','G:Pectoraux','triceps','G:Triceps']},
+ dos:{n:'Dos',s:['dos_v','dos_h','G:Dos','G:Dos','biceps','G:Biceps']},
+ epaules:{n:'Épaules',s:['epaules','epaules_iso','G:Épaules','G:Épaules','traps','core']},
+ bras:{n:'Bras',s:['G:Biceps','G:Triceps','G:Biceps','G:Triceps','G:Avant-bras']},
+ fess:{n:'Fessiers & ischios',s:['hinge','fessiers','G:Ischios & fessiers','unilat','G:Adducteurs & abducteurs','mollets']},
+ abdos:{n:'Abdos & gainage',s:['G:Abdos & gainage','G:Abdos & gainage','G:Abdos & gainage','G:Abdos & gainage','G:Lombaires']}
 };
 
 /* séances d'endurance : w = poids par objectif, h = séance intense, b(T,l,s) = blocs [min, texte] */
@@ -674,7 +694,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 /* ---------- état ---------- */
 const DEF={sports:[],freq:3,goals:[],lvl:-1,dur:0,variants:{}};
 const norm=p=>(!p||p.sample||!p.sports?.length)?null:({...DEF,...p,sports:(p?.sports||DEF.sports).filter(s=>SP[s]),goals:(p?.goals||DEF.goals).filter(g=>GOALS.some(x=>x[0]===g)),variants:{...(p?.variants||{})}});
-const S={profile:norm(LS.get('cs.profile',null)),weeks:LS.get('cs.weeks',{}),log:LS.get('cs.log',[]),off:0,sets:LS.get('cs.sets',{})};
+const S={profile:norm(LS.get('cs.profile',null)),weeks:LS.get('cs.weeks',{}),models:LS.get('cs.models',[]),log:LS.get('cs.log',[]),off:0,sets:LS.get('cs.sets',{})};
 let DB=null,BASE='';
 
 /* ---------- coach IA ---------- */
@@ -686,7 +706,7 @@ function muscu(tplKey,p,r,deload,T){
            tonus:{s:[2,3,3],rep:'12–15',ri:'15–20',w:13,rc:60,rr:45,rpe:'RPE 7 — tempo contrôlé, peu de pause'}}[mode];
   const used=new Set(),exs=[];let dur=8+4;
   for(const tag of TPL[tplKey].s){
-    const cand=EX.filter(e=>e.t===tag&&!used.has(e.n));if(!cand.length)continue;
+    const cand=EX.filter(e=>(tag.startsWith('G:')?e.g===tag.slice(2):e.t===tag)&&!used.has(e.n));if(!cand.length)continue;
     const e=cand[Math.floor(r()*cand.length)];
     let sets=e.c?P.s[l]:Math.max(2,P.s[l]-1);if(deload)sets=Math.max(2,sets-1);
     const rest=l===0?(e.c?P.rc:P.rr)+15:(e.c?P.rc:P.rr);
@@ -764,9 +784,9 @@ function renderWeek(){
   plan=weekPlan(mon);
   $('wTitle').textContent=`${S.off===0?'Cette semaine':S.off===1?'Semaine prochaine':S.off===-1?'Semaine dernière':'Semaine'} · ${dlabel(mon)} – ${dlabel(addD(mon,6))}`;
   $('wPhase').textContent=plan.phase;
-  $('why').innerHTML=plan.manual?`<b>Mon programme</b> — Vos séances se répètent chaque semaine. Touchez un jour pour y ajouter une séance, ou « Modifier la séance » pour la composer. Cochez « Uniquement cette semaine » pour un changement ponctuel.${plan.edited?' <span class="small">Cette semaine a des changements ponctuels.</span>':''} <a href="#profil" data-mode="ia" style="color:inherit;font-weight:600">Faire créer mon planning par le coach IA</a>`
+  $('why').innerHTML=plan.manual?`<b>Mon programme</b> — Vos séances se répètent chaque semaine. Touchez un jour pour y ajouter une séance, ou « Modifier la séance » pour la composer. Cochez « Uniquement cette semaine » pour un changement ponctuel.${advice(plan.sessions)}${plan.edited?' <span class="small">Cette semaine a des changements ponctuels.</span>':''} <a href="#profil" data-mode="ia" style="color:inherit;font-weight:600">Faire créer mon planning par le coach IA</a>`
     :`<b>Le coach IA</b> — ${esc(plan.why)}${plan.edited?' <span class="small">Vous avez modifié ce plan.</span>':''}`;
-  $('regen').hidden=!!plan.manual;$('sessT').textContent=plan.manual?'Mes séances':'Séances proposées';
+  $('regen').hidden=!!plan.manual;renderModels();$('sessT').textContent=plan.manual?'Mes séances':'Séances proposées';
   const done=doneIds(),today=ymd(new Date());
   const list=[...plan.sessions];if(draft&&draft._new&&editId===draft.id)list.push(draft);
   $('days').innerHTML=DAYS.map((d,i)=>{const ss=list.filter(s=>s.day===i),dt=addD(mon,i);
@@ -786,11 +806,61 @@ function renderWeek(){
     }else{
       inner=`<div class="split"><div>${bodyHTML(SPORT_MUS[s.sport])}</div><div><ol class="steps">${s.blocks.map(([m,t])=>`<li><b>${fmt(+m||0)}</b><span>${esc(t)}</span></li>`).join('')}</ol></div></div>`;
     }
-    return`<details class="sess"${s===list[0]?' open':''}>${head}<div class="body">${inner}<div class="foot">${isD?'<span class="muted">Séance notée dans le carnet.</span>':`<button class="btn lime" data-log="${esc(s.id)}">Noter dans le carnet</button>`}<button class="btn" data-edits="${esc(s.id)}">Modifier la séance</button></div></div></details>`;
+    return`<details class="sess"${s===list[0]?' open':''}>${head}<div class="body">${inner}<div class="foot">${isD?'<span class="muted">Séance notée dans le carnet.</span>':`<button class="btn lime" data-log="${esc(s.id)}">Noter dans le carnet</button>`}<button class="btn" data-edits="${esc(s.id)}">Modifier la séance</button><button class="btn" data-model="${esc(s.id)}">Enregistrer comme modèle</button></div></div></details>`;
   }).join(''):'<div class="empty">Aucune séance prévue cette semaine. Ajoutez-en une ci-dessous.</div>';
 }
 
+/* ---------- avis du coach IA sur un programme fait main ---------- */
+function advice(ss){
+  const out=[],mu=ss.filter(s=>s.exs),vol={};
+  if(!ss.length)return'';
+  mu.forEach(s=>s.exs.forEach(e=>e.m.forEach((m,i)=>vol[m]=(vol[m]||0)+(i?.5:1)*(+e.sets||0))));
+  const empty=ss.filter(s=>s.exs?!s.exs.length:!(s.blocks||[]).some(b=>String(b[1]).trim()));
+  if(empty.length)out.push(`${empty.length} séance${empty.length>1?'s sont vides':' est vide'} (${empty.map(s=>DAYL[s.day].toLowerCase()).join(', ')}) : ouvrez « Modifier la séance » et utilisez « Proposer ».`);
+  const days=new Set(ss.map(s=>s.day));if(days.size===7)out.push('Aucun jour de repos : gardez au moins une journée sans entraînement.');
+  const prim=s=>new Set(s.exs.flatMap(e=>e.m.slice(0,1)));
+  const sorted=[...mu].sort((a,b)=>a.day-b.day);
+  for(let i=0;i<sorted.length;i++)for(let j=i+1;j<sorted.length;j++){const a=sorted[i],b=sorted[j],gap=(b.day-a.day+7)%7;if(gap>1&&gap<6)continue;if(gap===0&&a===b)continue;
+    const c=[...prim(a)].filter(x=>prim(b).has(x));if(c.length&&(gap===1||gap===6||gap===0)){out.push(`${DAYL[a.day]} et ${DAYL[b.day].toLowerCase()} travaillent tous deux : ${c.map(x=>MN[x].toLowerCase()).join(', ')}. Laissez 48 h à ces muscles.`);break}}
+  if(mu.length){
+    const push=(vol.pectoraux||0),pull=(vol.dorsaux||0),legs=(vol.quadriceps||0)+(vol.ischios||0)+(vol.fessiers||0);
+    if(push>4&&pull<push*.6)out.push(`Déséquilibre poussée / tirage : ${Math.round(push)} séries pectoraux contre ${Math.round(pull)} pour le dos. Ajoutez du tirage (rowing, tractions).`);
+    if(!legs&&mu.some(s=>s.exs.length))out.push('Aucun exercice pour les jambes cette semaine.');
+    const key=['pectoraux','dorsaux','epaules','quadriceps','ischios','fessiers','biceps','triceps','abdos'].filter(k=>vol[k]);
+    if(key.length)out.push('Séries par semaine : '+key.map(k=>`${MN[k].toLowerCase()} ${Math.round(vol[k])}`).join(', ')+'. Repère : 10 à 20 séries par muscle pour progresser.');
+  }
+  const hard=ss.filter(s=>!s.exs&&s.int==='Difficile').sort((a,b)=>a.day-b.day);
+  for(let i=1;i<hard.length;i++)if(hard[i].day-hard[i-1].day===1){out.push(`Deux séances difficiles d'affilée (${DAYL[hard[i-1].day].toLowerCase()} et ${DAYL[hard[i].day].toLowerCase()}) : intercalez une séance facile ou du repos.`);break}
+  if(!out.length)out.push('Programme équilibré : rien à signaler.');
+  return`<div style="margin-top:10px"><b>Avis du coach IA</b><ul class="advice">${out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+}
 /* ---------- édition des séances ---------- */
+const AIFOCUS=[['pecs','Pectoraux'],['dos','Dos'],['epaules','Épaules'],['bras','Bras'],['legs','Jambes'],['fess','Fessiers & ischios'],['abdos','Abdos & gainage'],['full','Full body'],['haut','Haut du corps'],['bas','Bas du corps'],['push','Push — poussée'],['pull','Pull — tirage']];
+function aiFill(ed){
+  const q=k=>ed.querySelector(`[data-ai="${k}"]`)?.value,lvl=+q('lvl'),r=rng(Date.now()&0xffffffff),T=S.profile?.dur||60;
+  if(draft.exs){const f=q('focus'),m=muscu(f,{goals:[q('obj')],lvl},r,false,T);draft.exs=m.exs;draft.rpe=m.rpe;draft.int=q('obj')==='force'?'Difficile':'Modéré';
+    if(!String(draft.title).trim()||draft.title===SP.musculation.n||AIFOCUS.some(a=>a[1]===draft.title)||Object.values(TPL).some(t=>t.n===draft.title))draft.title=TPL[f].n}
+  else{const L0=ENDU[draft.sport],i=q('tpl'),t=i===''?L0[Math.floor(r()*L0.length)]:L0[+i];draft.blocks=t.b(T,lvl).map(([m,x])=>[Math.max(1,Math.round(m)),x]);draft.title=t.n;draft.int=t.h?'Difficile':'Modéré'}
+  renderWeek();toast('Séance proposée par le coach IA — ajustez-la puis enregistrez',false);
+}
+function fromModel(id){const m=S.models.find(x=>x.id===id);if(!m)return;const c=JSON.parse(JSON.stringify(m));draft.sport=c.sport;draft.title=c.title;draft.int=c.int;delete draft.exs;delete draft.blocks;if(c.exs){draft.exs=c.exs;draft.rpe=c.rpe||''}else draft.blocks=c.blocks;renderWeek()}
+function saveAsModel(src,name){const m={id:'m'+Date.now().toString(36),name:name||src.title,sport:src.sport,title:src.title,int:src.int,ts:Date.now(),...(src.exs?{exs:JSON.parse(JSON.stringify(src.exs)),rpe:src.rpe||''}:{blocks:JSON.parse(JSON.stringify(src.blocks||[]))})};putModel(m);renderWeek();toast(`Modèle « ${m.name} » enregistré`,()=>{delModel(m.id);renderWeek()})}
+function scheduleModel(id,date,weekly){
+  const m=S.models.find(x=>x.id===id);if(!m||!date)return;
+  const d=pd(date),mon=addD(d,-((d.getDay()+6)%7)),key=ymd(mon),day=(d.getDay()+6)%7,tid='t'+Date.now().toString(36),sn=snapshot();
+  const sess={...JSON.parse(JSON.stringify(m)),tid,day,slot:''};delete sess.name;delete sess.ts;sess.dur=durOf(sess);
+  if(weekly&&S.profile.mode==='manuel'){(S.profile.template||(S.profile.template=[])).push(JSON.parse(JSON.stringify(sess)));saveProfile();syncWeeks(tid,sess)}
+  else{const list=weekPlan(mon).sessions;list.push({...sess,id:key+'-'+tid,...(S.profile.mode==='manuel'?{pon:1}:{})});setWeek(key,list)}
+  S.off=Math.round((mon-monday(0))/6048e5);editId=null;draft=null;render();window.scrollTo({top:0});
+  toast(`« ${m.name} » programmée ${weekly?'chaque '+DAYL[day].toLowerCase():'le '+DAYL[day].toLowerCase()+' '+dlabel(d)}`,()=>restore(key,sn));
+}
+function renderModels(){
+  const man=S.profile?.mode==='manuel',today=ymd(new Date());
+  $('models').innerHTML=S.models.length?[...S.models].sort((a,b)=>(b.ts||0)-(a.ts||0)).map(m=>{const sp=SP[m.sport]||SP.course;return`<div class="model" data-mid="${esc(m.id)}"><span class="bar" style="background:${sp.c}"></span><div>
+    <div class="row"><input type="text" data-mname value="${esc(m.name)}" aria-label="Nom du modèle" style="max-width:320px"><span class="tag" style="background:${sp.c}">${sp.n}</span><span class="muted small">${m.exs?m.exs.length+' exercice'+(m.exs.length>1?'s':''):m.blocks.length+' bloc'+(m.blocks.length>1?'s':'')} · ${fmt(durOf(m))}</span></div>
+    ${m.exs?`<p class="small muted" style="margin:6px 0">${m.exs.map(e=>esc(e.n)).join(' · ')}</p>`:''}
+    <div class="row" style="margin-top:6px"><label class="small" style="display:flex;flex-direction:column;gap:2px;font-weight:600">Date<input type="date" data-mdate value="${today}"></label>${man?'<label class="once"><input type="checkbox" data-mweek> Chaque semaine</label>':''}<button class="btn sm pri" data-mgo>Programmer</button><button class="btn sm" data-mdel>Supprimer</button></div></div></div>`}).join(''):'<div class="empty">Aucun modèle pour l\'instant.</div>';
+}
 let editId=null,draft=null;
 const DAYL=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const OPT=(arr,cur)=>arr.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(l)}</option>`).join('');
@@ -813,12 +883,16 @@ function editorHTML(d){
     <label class="w">Titre<input type="text" data-f="title" value="${esc(d.title)}"></label>
     <label>Intensité<select data-f="int">${OPT(['Facile','Modéré','Difficile'].map(x=>[x,x]),d.int)}</select></label>
     <div><span class="small muted">Durée estimée</span><div class="big" id="edDur" style="text-align:left">${fmt(durOf(d))}</div></div></div>
+    <div class="aibox"><b>Le coach IA peut composer cette séance</b>${mu?`<label>Séance<select data-ai="focus">${OPT(AIFOCUS,'pecs')}</select></label><label>Objectif<select data-ai="obj">${OPT([['masse','Prise de masse'],['force','Force'],['tonus','Tonification / endurance']],(S.profile?.goals||[]).includes('force')?'force':(S.profile?.goals||[]).includes('masse')?'masse':'masse')}</select></label>`
+      :`<label>Type de séance<select data-ai="tpl"><option value="">Au choix du coach</option>${OPT(ENDU[d.sport].map((t,i)=>[i,t.n]),'')}</select></label>`}<label>Niveau<select data-ai="lvl">${OPT(LVL.map((l,i)=>[i,l]),S.profile?.lvl>=0?S.profile.lvl:1)}</select></label><button type="button" class="btn sm" data-aigo>Proposer</button>
+    ${S.models.length?`<label>Ou partir d'un modèle<select data-ai="model"><option value="">Choisir…</option>${OPT(S.models.map(m=>[m.id,m.name]),'')}</select></label>`:''}</div>
     <h4 style="margin:20px 0 0;font-size:17px">${mu?'Exercices':'Déroulé de la séance'}</h4>${rows||`<p class="muted">${mu?'Aucun exercice pour l\'instant.':'Aucun bloc pour l\'instant.'}</p>`}
     <div class="foot"><button type="button" class="btn sm" data-add>${mu?'Ajouter un exercice':'Ajouter un bloc'}</button></div>
     ${S.profile?.mode==='manuel'&&!d._new?`<label class="once"><input type="checkbox" data-f="once"${d.once?' checked':''}> Uniquement cette semaine</label>`:''}
     <div class="foot"><button type="button" class="btn pri" data-save>Enregistrer</button><button type="button" class="btn" data-cancel>Annuler</button><button type="button" class="btn" data-delsess style="margin-left:auto">Supprimer la séance</button></div></div>`;
 }
 function edIn(e){const t=e.target;if(!draft||!t.closest('.ed'))return;
+  if(t.dataset.ai){if(t.dataset.ai==='model'&&e.type==='change'&&t.value)fromModel(t.value);return}
   if(t.dataset.f){const f=t.dataset.f;
     if(f==='sport'){if(e.type!=='change')return;const now=t.value==='musculation';draft.sport=t.value;
       if(now&&!draft.exs){draft.exs=[];delete draft.blocks;draft.rpe=''}else if(!now&&draft.exs){draft.blocks=[[30,'']];delete draft.exs}renderWeek();return}
@@ -906,7 +980,7 @@ function renderLog(){
   $('labs').innerHTML=wks.map(w=>`<span>${w.m.getDate()}/${w.m.getMonth()+1}</span>`).join('');
   const fs=$('fSport').value,ft=$('fText').value.trim().toLowerCase();
   const rows=[...S.log].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)).filter(e=>(!fs||e.sport===fs)&&(!ft||(e.title+' '+e.notes).toLowerCase().includes(ft)));
-  $('list').innerHTML=rows.length?rows.map(e=>{const d=pd(e.date),sp=SP[e.sport]||SP.course;return`<div class="entry"><span class="bar" style="background:${sp.c}"></span><div><h4>${esc(e.title)}</h4><p class="muted">${DAYS[(d.getDay()+6)%7]} ${dlabel(d)} ${d.getFullYear()} · ${sp.n} · ${fmt(+e.dur||0)}${+e.dist?` · ${esc(e.dist)} km`:''} · effort ${esc(e.rpe)}/10 · ${esc(e.feel)}</p>${e.notes?`<p>${esc(e.notes)}</p>`:''}</div><div class="row" style="align-items:start"><button class="btn sm" data-edit="${esc(e.id)}">Modifier</button><button class="btn sm" data-del="${esc(e.id)}" aria-label="Supprimer">Suppr.</button></div></div>`}).join(''):`<div class="empty">${S.log.length?'Aucune séance ne correspond au filtre.':'Votre carnet est vide. Notez votre première séance avec le formulaire, ou depuis « Ma semaine ».'}</div>`;
+  $('list').innerHTML=rows.length?rows.map(e=>{const d=pd(e.date),sp=SP[e.sport]||SP.course;return`<div class="entry"><span class="bar" style="background:${sp.c}"></span><div><h4>${esc(e.title)}</h4><p class="muted">${DAYS[(d.getDay()+6)%7]} ${dlabel(d)} ${d.getFullYear()} · ${sp.n} · ${fmt(+e.dur||0)}${+e.dist?` · ${esc(e.dist)} km`:''} · effort ${esc(e.rpe)}/10 · ${esc(e.feel)}</p>${e.notes?`<p>${esc(e.notes)}</p>`:''}</div><div class="row" style="align-items:start"><button class="btn sm" data-edit="${esc(e.id)}">Modifier</button>${e.sess?`<button class="btn sm" data-tomodel="${esc(e.id)}">Modèle</button>`:''}<button class="btn sm" data-del="${esc(e.id)}" aria-label="Supprimer">Suppr.</button></div></div>`}).join(''):`<div class="empty">${S.log.length?'Aucune séance ne correspond au filtre.':'Votre carnet est vide. Notez votre première séance avec le formulaire, ou depuis « Ma semaine ».'}</div>`;
 }
 
 const render=()=>{renderWeek();renderLog()};
@@ -915,6 +989,8 @@ const render=()=>{renderWeek();renderLog()};
 function saveProfile(){LS.set('cs.profile',S.profile);if(DB)DB.doc(BASE+'/profile').set(JSON.parse(JSON.stringify(S.profile))).catch(()=>sync('Échec de synchro'))}
 function putLog(e){const i=S.log.findIndex(x=>x.id===e.id);i<0?S.log.push(e):S.log[i]=e;LS.set('cs.log',S.log);if(DB)DB.doc(BASE+'/lists/log/'+e.id).set(e).catch(()=>sync('Échec de synchro'))}
 function delLog(id){S.log=S.log.filter(x=>x.id!==id);LS.set('cs.log',S.log);if(DB)DB.doc(BASE+'/lists/log/'+id).delete().catch(()=>sync('Échec de synchro'))}
+function putModel(m){const i=S.models.findIndex(x=>x.id===m.id);i<0?S.models.push(m):S.models[i]=m;LS.set('cs.models',S.models);if(DB)DB.doc(BASE+'/lists/models/'+m.id).set(m).catch(()=>sync('Échec de synchro'))}
+function delModel(id){S.models=S.models.filter(x=>x.id!==id);LS.set('cs.models',S.models);if(DB)DB.doc(BASE+'/lists/models/'+id).delete().catch(()=>sync('Échec de synchro'))}
 const sync=t=>$('sync').textContent=t?' · '+t:'';
 (async()=>{try{
   if(!window.claude?.use)return;
@@ -922,6 +998,7 @@ const sync=t=>$('sync').textContent=t?' · '+t:'';
   const id=await u.id();if(!id)return;
   DB=db;BASE='data/users/'+id;sync('Synchronisé');
   db.doc(BASE+'/profile').onSnapshot(s=>{if(s.exists){S.profile=norm(s.data());LS.set('cs.profile',S.profile);renderProfile();render()}},()=>{});
+  db.collection(BASE+'/lists/models').onSnapshot(q=>{if(q.metadata?.fromCache&&!q.docs.length)return;S.models=q.docs.map(d=>({...d.data()}));LS.set('cs.models',S.models);if(!editId)renderWeek()},()=>{});
   db.collection(BASE+'/lists/weeks').onSnapshot(q=>{if(q.metadata?.fromCache&&!q.docs.length)return;S.weeks=Object.fromEntries(q.docs.map(d=>{const x=d.data();return[x.key,{...x}]}));LS.set('cs.weeks',S.weeks);if(!editId)renderWeek();renderLog()},()=>{});
   db.collection(BASE+'/lists/log').onSnapshot(q=>{if(q.metadata?.fromCache&&!q.docs.length)return;S.log=q.docs.map(d=>({...d.data()}));LS.set('cs.log',S.log);render()},()=>{});
 }catch{}})();
@@ -958,21 +1035,27 @@ $('tUndo').onclick=()=>{undoFn?.();$('toast').hidden=true};
 $('prevW').onclick=()=>{S.off--;renderWeek()};$('nextW').onclick=()=>{S.off++;renderWeek()};
 $('regen').onclick=()=>{const k=ymd(monday(S.off)),pv=S.profile.variants[k]||0,pw=S.weeks[k]?.sessions||null;S.profile.variants[k]=pv+1;setWeek(k,null);editId=null;draft=null;saveProfile();render();toast('Nouvelle proposition générée',()=>{S.profile.variants[k]=pv;setWeek(k,pw);saveProfile();render()})};
 $('addS').onclick=()=>{const mon=monday(S.off),today=new Date();today.setHours(0,0,0,0);newSess(S.off===0?Math.min(6,Math.max(0,Math.round((today-mon)/864e5))):0)};
+$('models').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const row=b.closest('[data-mid]'),id=row.dataset.mid;
+  if(b.hasAttribute('data-mgo'))scheduleModel(id,row.querySelector('[data-mdate]').value,!!row.querySelector('[data-mweek]')?.checked);
+  if(b.hasAttribute('data-mdel')){const m=S.models.find(x=>x.id===id);delModel(id);renderModels();toast('Modèle supprimé',()=>{putModel(m);renderModels()})}});
+$('models').addEventListener('change',e=>{if(e.target.hasAttribute('data-mname')){const id=e.target.closest('[data-mid]').dataset.mid,m=S.models.find(x=>x.id===id),v=e.target.value.trim();if(m&&v){putModel({...m,name:v})}}});
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b&&!editId)newSess(+b.dataset.day)});
 $('sessions').addEventListener('input',edIn);$('sessions').addEventListener('change',edIn);
 $('sessions').addEventListener('change',e=>{const c=e.target;if(!c.dataset.s)return;const m=S.sets[c.dataset.s]=S.sets[c.dataset.s]||{};m[c.dataset.e+'-'+c.dataset.k]=c.checked;LS.set('cs.sets',S.sets);
   const all=c.closest('.sets').querySelectorAll('input');if(c.checked&&+c.dataset.k<all.length-1)cStart(+c.dataset.r,`${c.dataset.n} — avant série ${+c.dataset.k+2}`);else if(c.checked)cStart(+c.dataset.r,'Exercice terminé — transition')});
 $('sessions').addEventListener('click',e=>{
   const r=e.target.closest('[data-rest]');if(r){cStart(+r.dataset.rest,r.dataset.n);openC(true);return}
+  const mo=e.target.closest('[data-model]');if(mo){const s=plan.sessions.find(x=>x.id===mo.dataset.model);if(s)saveAsModel(s);return}
   const es=e.target.closest('[data-edits]');if(es){const s=plan.sessions.find(x=>x.id===es.dataset.edits);if(s)startEdit(s);return}
   if(e.target.closest('.ed')){const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-aigo'))return aiFill(b.closest('.ed'));
     if(b.hasAttribute('data-add')){if(draft.exs){const E=exBy('Développé couché barre');draft.exs.push({n:E.n,m:E.m,tip:E.tip,sets:3,reps:'8–12',rest:90})}else draft.blocks.push([10,'']);renderWeek();return}
     if(b.dataset.rm!=null){(draft.exs||draft.blocks).splice(+b.dataset.rm,1);renderWeek();return}
     if(b.hasAttribute('data-save'))return commitEdit();
     if(b.hasAttribute('data-cancel')){editId=null;draft=null;renderWeek();return}
     if(b.hasAttribute('data-delsess'))return deleteSess();return}
   const l=e.target.closest('[data-log]');if(l){const s=plan.sessions.find(x=>x.id===l.dataset.log);editing=null;$('fTitle').textContent='Noter la séance';$('lCancel').hidden=true;
-    $('lDate').value=ymd(addD(monday(S.off),s.day));$('lSport').value=s.sport;$('lTitle').value=s.title;$('lDur').value=s.dur;$('lDist').value='';$('lNotes').value=s.exs?s.exs.map(x=>`${x.n} : ${x.sets}×${x.reps} @ … kg`).join('\n'):'';$('lf').dataset.plan=s.id;location.hash='carnet';setTimeout(()=>$('lDur').focus(),50)}
+    $('lDate').value=ymd(addD(monday(S.off),s.day));$('lSport').value=s.sport;$('lTitle').value=s.title;$('lDur').value=s.dur;$('lDist').value='';$('lNotes').value=s.exs?s.exs.map(x=>`${x.n} : ${x.sets}×${x.reps} @ … kg`).join('\n'):'';$('lf').dataset.plan=s.id;pendingSess=JSON.parse(JSON.stringify(s));location.hash='carnet';setTimeout(()=>$('lDur').focus(),50)}
 });
 $('pFreq').oninput=()=>$('pFreqO').textContent=$('pFreq').value;
 $('pMode').addEventListener('change',e=>{if(e.target.name==='mode'){S.pendingMode=e.target.value;modeUI(e.target.value)}});
@@ -996,15 +1079,17 @@ $('pf').onsubmit=e=>{e.preventDefault();
   const mon=ymd(monday(0));for(const k of Object.keys(S.weeks))if(k>=mon)setWeek(k,null);editId=null;draft=null;
   S.pendingMode=null;S.profile=norm({...(S.profile||{}),mode:'ia',sports,goals,freq:+$('pFreq').value,lvl:+lv.value,dur:+$('pDur').value});
   saveProfile();$('pMsg').textContent='';S.off=0;render();location.hash='semaine';toast('Profil enregistré — nouvelle semaine générée',false)};
-let editing=null;
-function resetForm(){editing=null;delete $('lf').dataset.plan;$('lf').reset();$('lDate').value=ymd(new Date());$('fTitle').textContent='Ajouter une séance';$('lCancel').hidden=true;$('lSave').textContent='Enregistrer'}
+let editing=null,pendingSess=null;
+function resetForm(){editing=null;pendingSess=null;delete $('lf').dataset.plan;$('lf').reset();$('lDate').value=ymd(new Date());$('fTitle').textContent='Ajouter une séance';$('lCancel').hidden=true;$('lSave').textContent='Enregistrer'}
 $('lf').onsubmit=e=>{e.preventDefault();
   const old=editing?S.log.find(x=>x.id===editing):null;
   const ent={id:old?.id||('e'+Date.now().toString(36)+Math.floor(Math.random()*1e4)),ts:old?.ts||Date.now(),planId:old?.planId||$('lf').dataset.plan||'',date:$('lDate').value,sport:$('lSport').value,title:$('lTitle').value.trim(),dur:+$('lDur').value||0,dist:+$('lDist').value||0,rpe:+$('lRpe').value,feel:$('lFeel').value,notes:$('lNotes').value.trim()};
+  const sx=old?.sess||(pendingSess&&ent.planId===pendingSess.id?pendingSess:null);if(sx){delete sx.pon;ent.sess=sx}
   putLog(ent);resetForm();render();toast(old?'Séance modifiée':'Séance ajoutée au carnet',false)};
 $('lCancel').onclick=resetForm;
 $('list').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');if(d){const ent=S.log.find(x=>x.id===d.dataset.del);delLog(ent.id);render();toast('Séance supprimée',()=>{putLog(ent);render()});return}
+  const tm=e.target.closest('[data-tomodel]');if(tm){const x=S.log.find(y=>y.id===tm.dataset.tomodel);if(x?.sess){saveAsModel({...x.sess,title:x.title||x.sess.title},x.title)}return}
   const ed=e.target.closest('[data-edit]');if(ed){const x=S.log.find(y=>y.id===ed.dataset.edit);editing=x.id;$('lDate').value=x.date;$('lSport').value=x.sport;$('lTitle').value=x.title;$('lDur').value=x.dur;$('lDist').value=x.dist||'';$('lRpe').value=x.rpe;$('lFeel').value=x.feel;$('lNotes').value=x.notes||'';$('fTitle').textContent='Modifier la séance';$('lSave').textContent='Enregistrer les modifications';$('lCancel').hidden=false;$('lf').scrollIntoView({block:'start'})}
 });
 $('fSport').onchange=renderLog;$('fText').oninput=renderLog;
