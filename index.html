@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1840ff">
-<meta name="app-version" content="1.6">
+<meta name="app-version" content="1.7">
 <meta name="apple-mobile-web-app-title" content="Sportivio">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -101,8 +101,14 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .ed{border-top:2px solid var(--line);padding-top:14px}
 .er{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}
 .er.b{grid-template-columns:110px minmax(0,1fr) auto}
+.eract{display:flex;gap:6px}
+.eract .mv{min-width:40px;padding-inline:0;font-size:18px}
+.eract .mv:disabled{opacity:.3;cursor:default}
+.er .num{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:6px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 13px Barlow,sans-serif}
+.er.moved{animation:mvd .9s ease-out}
+@keyframes mvd{from{background:#d4ff3a33}to{background:transparent}}
 .er label,.ed .form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
-@media(max-width:640px){.er,.er.b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.er .w2{grid-column:1/-1}}
+@media(max-width:640px){.er,.er.b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.er .w2{grid-column:1/-1}.eract{gap:5px}.eract .btn{flex:1;min-height:44px;padding-inline:4px}.eract .mv{flex:0 0 40px}}
 .exfig{grid-column:1/-1;background:var(--card);border-radius:12px;padding:8px 8px 4px;max-width:460px}
 .exsvg{width:100%;height:auto;display:block}
 .exlab{display:flex;justify-content:space-around;font-size:13px;color:var(--mute)}
@@ -935,8 +941,9 @@ function setWeek(key,ss){if(ss)S.weeks[key]={key,sessions:JSON.parse(JSON.string
   if(DB){const d=DB.doc(BASE+'/lists/weeks/'+key);(ss?d.set(S.weeks[key]):d.delete()).catch(()=>sync('Échec de synchro'))}}
 function editorHTML(d){
   const mu=!!d.exs;
-  const rows=mu?d.exs.map((e,j)=>`<div class="er"><label class="w2">Exercice<select data-x="n" data-j="${j}">${exOpts(e.n)}</select></label><label>Séries<input type="number" min="1" max="10" data-x="sets" data-j="${j}" value="${e.sets}"></label><label>Répétitions<input type="text" data-x="reps" data-j="${j}" value="${esc(e.reps)}"></label><label>Récup (s)<input type="number" min="0" max="600" step="15" data-x="rest" data-j="${j}" value="${e.rest}"></label><button type="button" class="btn sm" data-rm="${j}">Retirer</button><div class="exfig">${exFig(e.n)}</div></div>`).join('')
-   :d.blocks.map((b,j)=>`<div class="er b"><label>Minutes<input type="number" min="1" max="600" data-b="0" data-j="${j}" value="${esc(b[0])}"></label><label class="w2">Consigne<input type="text" data-b="1" data-j="${j}" value="${esc(b[1])}" placeholder="Ex. 3 × 10 min allure seuil"></label><button type="button" class="btn sm" data-rm="${j}">Retirer</button></div>`).join('');
+  const N=(mu?d.exs:d.blocks).length,act=(j,what)=>`<div class="eract"><button type="button" class="btn sm mv" data-mv="-1" data-j="${j}"${j?'':' disabled'} aria-label="Monter ${what} ${j+1}" title="Monter">↑</button><button type="button" class="btn sm mv" data-mv="1" data-j="${j}"${j<N-1?'':' disabled'} aria-label="Descendre ${what} ${j+1}" title="Descendre">↓</button><button type="button" class="btn sm" data-rm="${j}">Retirer</button></div>`;
+  const rows=mu?d.exs.map((e,j)=>`<div class="er" data-row="${j}"><label class="w2"><span><span class="num">${j+1}</span>Exercice</span><select data-x="n" data-j="${j}">${exOpts(e.n)}</select></label><label>Séries<input type="number" min="1" max="10" data-x="sets" data-j="${j}" value="${e.sets}"></label><label>Répétitions<input type="text" data-x="reps" data-j="${j}" value="${esc(e.reps)}"></label><label>Récup (s)<input type="number" min="0" max="600" step="15" data-x="rest" data-j="${j}" value="${e.rest}"></label>${act(j,'l\'exercice')}<div class="exfig">${exFig(e.n)}</div></div>`).join('')
+   :d.blocks.map((b,j)=>`<div class="er b" data-row="${j}"><label>Minutes<input type="number" min="1" max="600" data-b="0" data-j="${j}" value="${esc(b[0])}"></label><label class="w2">Consigne<input type="text" data-b="1" data-j="${j}" value="${esc(b[1])}" placeholder="Ex. 3 × 10 min allure seuil"></label>${act(j,'le bloc')}</div>`).join('');
   return`<div class="ed"><div class="form">
     <label>Sport<select data-f="sport">${OPT(Object.entries(SP).map(([k,v])=>[k,v.n]),d.sport)}</select></label>
     ${d._model?'':`<label>Jour<select data-f="day">${OPT(DAYL.map((l,i)=>[i,l]),d.day)}</select></label>`}
@@ -1106,6 +1113,8 @@ $('addS').onclick=()=>{const mon=monday(S.off),today=new Date();today.setHours(0
 function edClick(e){const b=e.target.closest('button');if(!b||!draft)return;
     if(b.hasAttribute('data-aigo'))return aiFill(b.closest('.ed'));
     if(b.hasAttribute('data-add')){if(draft.exs){const E=exBy('Développé couché barre');draft.exs.push({n:E.n,m:E.m,tip:E.tip,sets:3,reps:'8–12',rest:90})}else draft.blocks.push([10,'']);renderWeek();return}
+    if(b.dataset.mv!=null){const L=draft.exs||draft.blocks,j=+b.dataset.j,k=j+ +b.dataset.mv;if(k<0||k>=L.length)return;[L[j],L[k]]=[L[k],L[j]];renderWeek();
+      const ed=document.querySelector('.ed'),row=ed?.querySelector(`[data-row="${k}"]`);if(row){row.classList.add('moved');const nb=row.querySelector(`[data-mv="${b.dataset.mv}"]:not([disabled])`)||row.querySelector('[data-mv]:not([disabled])');nb?.focus({preventScroll:true});row.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
     if(b.dataset.rm!=null){(draft.exs||draft.blocks).splice(+b.dataset.rm,1);renderWeek();return}
     if(b.hasAttribute('data-save'))return commitEdit();
     if(b.hasAttribute('data-cancel')){editId=null;draft=null;renderWeek();return}
@@ -1170,6 +1179,7 @@ addEventListener('claude:export',e=>e.detail?.setRows?.('#list',[...S.log].sort(
 /* ---------- mises à jour de l'application ---------- */
 const VER=document.querySelector('meta[name=app-version]')?.content||'0';
 const CHANGES=[
+ {v:'1.7',d:'18 déc. 2026',items:['Réorganisez vos séances : les flèches ↑ ↓ déplacent un exercice avant ou après un autre (aussi dans les modèles).']},
  {v:'1.6',d:'18 déc. 2026',items:['Application entièrement adaptée au téléphone : barre d\'onglets en bas de l\'écran, chrono, formulaires et fenêtres repensés.','Vos modèles de séance sont modifiables : exercices, séries, récup, et le coach IA peut les recomposer.']},
  {v:'1.5',d:'18 déc. 2026',items:['Une fenêtre vous prévient dès qu\'une nouvelle version de l\'application est disponible.','Après chaque mise à jour, les nouveautés s\'affichent ici.']},
  {v:'1.4',d:'18 déc. 2026',items:['Le coach IA peut composer une séance même dans votre programme perso (pectoraux, dos, jambes, fractionné…).','Avis du coach sur votre programme : repos, équilibre, volume par muscle.','Modèles de séance : enregistrez une séance et reprogrammez-la à la date de votre choix ou chaque semaine.']},

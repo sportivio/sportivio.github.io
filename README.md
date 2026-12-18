@@ -8,6 +8,7 @@ Application web de coaching sportif : natation, cyclisme, course, trail et muscu
 - Séances de musculation détaillées : exercices, séries, répétitions, temps de récupération, durée estimée et schéma du corps avec les muscles travaillés en rouge.
 - Bibliothèque de 129 exercices de musculation (dont 33 sur machine), chacun avec un schéma départ → arrivée montrant en rouge les muscles travaillés.
 - Coach IA disponible même en programme personnel : il compose une séance (pectoraux, dos, jambes, fractionné…) et donne son avis sur le programme (repos, équilibre poussée/tirage, volume par muscle).
+- Ordre des exercices modifiable (flèches ↑ ↓) dans les séances et les modèles.
 - Modèles de séance : enregistrer une séance (ou une séance du carnet), la modifier, et la reprogrammer à une date ou chaque semaine.
 - Pensée pour le téléphone : barre d'onglets en bas de l'écran, chrono et fenêtres adaptés.
 - Séances modifiables : jour, sport, exercices, séries, récup, blocs ; ajout et suppression.
