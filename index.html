@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coach entraînement</title>
-<meta name="claude:search" content="Application de coaching sportif : on choisit ses sports (natation, cyclisme, course, trail, musculation), le nombre de séances par semaine et ses objectifs, et un coach IA interne génère chaque semaine un plan d'entraînement différent. Les séances de musculation détaillent exercices, séries, temps de récupération et durée, avec un schéma du corps humain où les muscles travaillés sont en rouge. On peut aussi composer soi-même son programme en choisissant ses jours. Chaque séance peut être modifiée, ajoutée ou supprimée, composée par le coach IA, enregistrée comme modèle et reprogrammée à une autre date. Une bibliothèque de plus de 100 exercices et machines montre pour chacun un schéma départ-arrivée avec les muscles travaillés en rouge. Inclut un carnet d'entraînement et un chrono de récupération.">
+<meta name="claude:search" content="Application de coaching sportif : on choisit ses sports (natation, cyclisme, course, trail, musculation), le nombre de séances par semaine et ses objectifs, et un coach IA interne génère chaque semaine un plan d'entraînement différent. Les séances de musculation détaillent exercices, séries, temps de récupération et durée, avec un schéma du corps humain où les muscles travaillés sont en rouge. On peut aussi composer soi-même son programme en choisissant ses jours. Chaque séance peut être modifiée, ajoutée ou supprimée, composée par le coach IA, enregistrée comme modèle et reprogrammée à une autre date. Une fenêtre prévient quand une nouvelle version de l'application est disponible. Une bibliothèque de plus de 100 exercices et machines montre pour chacun un schéma départ-arrivée avec les muscles travaillés en rouge. Inclut un carnet d'entraînement et un chrono de récupération.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1840ff">
+<meta name="app-version" content="1.5">
 <meta name="apple-mobile-web-app-title" content="Sportivio">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -179,6 +180,15 @@ textarea{min-height:80px}
 #ct{font:800 52px "Barlow Condensed",sans-serif;line-height:1}
 #cl{font-size:14px;color:var(--mute);max-width:150px}
 .pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+#upd{position:fixed;inset:0;z-index:40;background:#0008;display:grid;place-items:center;padding:16px}
+#upd[hidden]{display:none}
+#upd>div{width:min(440px,100%);background:var(--bg);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px #0006}
+#upd header{padding:18px 20px 14px}
+#upd header h2{font-size:30px}
+#upd header p{margin:4px 0 0;opacity:.9;font-size:15px}
+#upd .ub{padding:16px 20px 20px}
+#upd ul{margin:0 0 6px;padding-left:20px}#upd li{margin:4px 0}
+#upd .ver{font:700 18px "Barlow Condensed",sans-serif;margin:10px 0 4px}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px)}
 #toast[hidden]{display:none}
 #toast button{background:none;border:0;color:var(--lime);font-weight:700;min-height:36px}
@@ -313,6 +323,12 @@ textarea{min-height:80px}
     <button class="btn pri" id="cGo" style="min-width:110px">Démarrer</button>
     <button class="btn sm" id="cPlus">+15 s</button>
     <button class="btn sm" id="cReset">Réinit.</button>
+  </div>
+</div>
+<div id="upd" hidden role="dialog" aria-modal="true" aria-labelledby="updT">
+  <div>
+    <header><h2 id="updT">Mise à jour disponible</h2><p id="updS"></p></header>
+    <div class="ub"><div id="updB"></div><div class="row" style="margin-top:14px"><button class="btn pri" id="updGo">Mettre à jour</button><button class="btn" id="updLater">Plus tard</button></div></div>
   </div>
 </div>
 <div id="toast" hidden role="status"><span id="tMsg"></span><button id="tUndo">Annuler</button></div>
@@ -1094,6 +1110,39 @@ $('list').addEventListener('click',e=>{
 });
 $('fSport').onchange=renderLog;$('fText').oninput=renderLog;
 addEventListener('claude:export',e=>e.detail?.setRows?.('#list',[...S.log].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>({Date:x.date,Sport:SP[x.sport]?.n||x.sport,Titre:x.title,'Durée (min)':String(x.dur),'Distance (km)':String(x.dist||''),Effort:String(x.rpe),Sensations:x.feel,Notes:x.notes||''}))));
+
+/* ---------- mises à jour de l'application ---------- */
+const VER=document.querySelector('meta[name=app-version]')?.content||'0';
+const CHANGES=[
+ {v:'1.5',d:'18 déc. 2026',items:['Une fenêtre vous prévient dès qu\'une nouvelle version de l\'application est disponible.','Après chaque mise à jour, les nouveautés s\'affichent ici.']},
+ {v:'1.4',d:'18 déc. 2026',items:['Le coach IA peut composer une séance même dans votre programme perso (pectoraux, dos, jambes, fractionné…).','Avis du coach sur votre programme : repos, équilibre, volume par muscle.','Modèles de séance : enregistrez une séance et reprogrammez-la à la date de votre choix ou chaque semaine.']},
+ {v:'1.3',d:'18 déc. 2026',items:['Créez votre propre programme en choisissant vos jours.','129 exercices de musculation, dont 33 sur machine, avec un schéma départ → arrivée et les muscles en rouge.']}
+];
+const vNum=v=>String(v).split('.').map(Number).reduce((a,x,i)=>a+x*Math.pow(1000,3-i),0);
+const notesHTML=list=>list.map(c=>`<div class="ver">Version ${esc(c.v)} · ${esc(c.d)}</div><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`).join('');
+let updMode='';
+function showUpd(mode,html,sub){updMode=mode;$('updT').textContent=mode==='new'?'Mise à jour disponible':'Quoi de neuf ?';$('updS').textContent=sub;$('updB').innerHTML=html;
+  $('updGo').textContent=mode==='new'?'Mettre à jour maintenant':'C\'est parti';$('updLater').hidden=mode!=='new';
+  $('upd').querySelector('header').style.cssText=mode==='new'?'background:var(--blue);color:#fff':'background:var(--lime);color:#12141a';
+  $('upd').hidden=false;$('updGo').focus()}
+$('updGo').onclick=()=>{if(updMode==='new'){try{sessionStorage.setItem('cs.reloaded','1')}catch{}location.reload()}else{$('upd').hidden=true;LS.set('cs.ver',VER)}};
+$('updLater').onclick=()=>{$('upd').hidden=true;snooze=Date.now()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('upd').hidden){$('upd').hidden=true;if(updMode==='seen')LS.set('cs.ver',VER);else snooze=Date.now()}});
+// après une mise à jour : afficher les nouveautés une fois
+{const seen=LS.get('cs.ver',null);
+ if(seen!==VER){const known=seen||(S.profile||S.log.length?'1.4':null);
+   const fresh=CHANGES.filter(c=>known&&vNum(c.v)>vNum(known));
+   if(fresh.length)setTimeout(()=>showUpd('seen',notesHTML(fresh),`Sportivio est passé en version ${VER}.`),400);else LS.set('cs.ver',VER)}}
+// vérification régulière d'une nouvelle version en ligne
+let snooze=0,found='';
+async function checkUpd(){
+  if(!$('upd').hidden||Date.now()-snooze<30*60e3)return;
+  try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/<meta name="app-version" content="([^"]+)"/);if(!m||vNum(m[1])<=vNum(VER))return;
+    found=m[1];showUpd('new',`<p style="margin-top:0">La version <b>${esc(found)}</b> est en ligne (vous avez la ${esc(VER)}).</p><p class="small muted">Vos séances, votre programme et votre carnet sont conservés.${editId?' Enregistrez d\'abord la séance en cours de modification.':''}</p>`,'Une nouvelle version de Sportivio vient de sortir.')}catch{}
+}
+setTimeout(checkUpd,5000);setInterval(checkUpd,5*60e3);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});
 
 /* ---------- navigation ---------- */
 $('xText').oninput=renderLib;$('xGroup').onchange=renderLib;$('xEq').onchange=renderLib;

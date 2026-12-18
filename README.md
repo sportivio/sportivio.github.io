@@ -13,4 +13,12 @@ Application web de coaching sportif : natation, cyclisme, course, trail et muscu
 - Chrono de récupération intégré (lancé automatiquement quand une série est cochée).
 - Carnet d'entraînement avec bilan hebdomadaire et volume des 8 dernières semaines.
 
+- Fenêtre « Mise à jour disponible » dès qu'une nouvelle version est en ligne, puis « Quoi de neuf ? » après la mise à jour.
+
+## Publier une nouvelle version
+
+1. Augmenter le numéro dans `<meta name="app-version" content="…">` (ex. 1.5 → 1.6).
+2. Ajouter les nouveautés en tête du tableau `CHANGES` dans `index.html`.
+3. Pousser sur `main` : les utilisateurs ayant l'application ouverte sont prévenus dans les minutes qui suivent.
+
 Tout tient dans un seul fichier `index.html`, sans dépendance. Les données sont enregistrées dans le navigateur (localStorage).
