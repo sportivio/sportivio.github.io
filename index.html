@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1840ff">
-<meta name="app-version" content="1.7">
+<meta name="app-version" content="1.7.1">
 <meta name="apple-mobile-web-app-title" content="Sportivio">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -136,6 +136,12 @@ button.day:hover{outline:2px solid var(--line)}
 .model .row{gap:8px}
 .model input[type=text]{font-weight:600}
 .model input[type=date]{max-width:180px}
+.mhead{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.mhead input{flex:1 1 220px;max-width:320px;min-width:0}
+.mmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.mplan{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-top:8px}
+.mdate{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:14px}
+.mbtns{display:flex;flex-wrap:wrap;gap:8px}
 .foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
 /* profil */
 fieldset{border:0;padding:0;margin:0 0 26px}
@@ -231,8 +237,13 @@ textarea{min-height:80px}
   .histh{flex-direction:column;align-items:stretch}
   .histh>.row{max-width:none!important;flex-wrap:nowrap}
   .histh select,.histh input{max-width:none!important;flex:1;min-width:0}
-  .model .row .btn{flex:1}
-  .model input[data-mname]{max-width:none!important;width:100%}
+  .mhead input{flex-basis:100%;max-width:none}
+  .mplan{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch}
+  .mdate input,.model input[type=date]{width:100%;max-width:none}
+  .mplan .once{min-height:44px}
+  .mbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .mbtns .btn{min-height:46px;width:100%;padding-inline:8px}
+  .mbtns [data-mgo]{grid-column:1/-1}
   .foot{flex-wrap:wrap}.foot .btn{flex:1}.foot [data-delsess]{flex-basis:100%;margin-left:0!important}
   input,select,textarea{font-size:16px}
   .why{padding:12px 14px;font-size:15px;line-height:1.45}
@@ -923,9 +934,9 @@ function renderModels(){
   $('models').innerHTML=S.models.length?[...S.models].sort((a,b)=>(b.ts||0)-(a.ts||0)).map(m=>{const sp=SP[m.sport]||SP.course;
     if(draft?._model&&editId===m.id)return`<div class="model" data-mid="${esc(m.id)}"><span class="bar" style="background:${SP[draft.sport].c}"></span><div><h3 style="margin-bottom:8px">Modifier le modèle « ${esc(m.name)} »</h3>${editorHTML(draft)}</div></div>`;
     return`<div class="model" data-mid="${esc(m.id)}"><span class="bar" style="background:${sp.c}"></span><div>
-    <div class="row"><input type="text" data-mname value="${esc(m.name)}" aria-label="Nom du modèle" style="max-width:320px"><span class="tag" style="background:${sp.c}">${sp.n}</span><span class="muted small">${m.exs?m.exs.length+' exercice'+(m.exs.length>1?'s':''):m.blocks.length+' bloc'+(m.blocks.length>1?'s':'')} · ${fmt(durOf(m))}</span></div>
+    <div class="mhead"><input type="text" data-mname value="${esc(m.name)}" aria-label="Nom du modèle"><span class="mmeta"><span class="tag" style="background:${sp.c}">${sp.n}</span><span class="muted small">${m.exs?m.exs.length+' exercice'+(m.exs.length>1?'s':''):m.blocks.length+' bloc'+(m.blocks.length>1?'s':'')} · ${fmt(durOf(m))}</span></span></div>
     ${m.exs?`<p class="small muted" style="margin:6px 0">${m.exs.map(e=>esc(e.n)).join(' · ')}</p>`:''}
-    <div class="row" style="margin-top:6px"><label class="small" style="display:flex;flex-direction:column;gap:2px;font-weight:600">Date<input type="date" data-mdate value="${today}"></label>${man?'<label class="once"><input type="checkbox" data-mweek> Chaque semaine</label>':''}<button class="btn sm pri" data-mgo>Programmer</button><button class="btn sm" data-medit>Modifier</button><button class="btn sm" data-mdel>Supprimer</button></div></div></div>`}).join(''):'<div class="empty">Aucun modèle pour l\'instant.</div>';
+    <div class="mplan"><label class="mdate">Date<input type="date" data-mdate value="${today}"></label>${man?'<label class="once"><input type="checkbox" data-mweek> Chaque semaine</label>':''}<div class="mbtns"><button class="btn sm pri" data-mgo>Programmer</button><button class="btn sm" data-medit>Modifier</button><button class="btn sm" data-mdel>Supprimer</button></div></div></div></div>`}).join(''):'<div class="empty">Aucun modèle pour l\'instant.</div>';
 }
 let editId=null,draft=null;
 const DAYL=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
@@ -1179,6 +1190,7 @@ addEventListener('claude:export',e=>e.detail?.setRows?.('#list',[...S.log].sort(
 /* ---------- mises à jour de l'application ---------- */
 const VER=document.querySelector('meta[name=app-version]')?.content||'0';
 const CHANGES=[
+ {v:'1.7.1',d:'18 déc. 2026',items:['Les boutons des modèles de séance (Programmer, Modifier, Supprimer) sont adaptés au téléphone.']},
  {v:'1.7',d:'18 déc. 2026',items:['Réorganisez vos séances : les flèches ↑ ↓ déplacent un exercice avant ou après un autre (aussi dans les modèles).']},
  {v:'1.6',d:'18 déc. 2026',items:['Application entièrement adaptée au téléphone : barre d\'onglets en bas de l\'écran, chrono, formulaires et fenêtres repensés.','Vos modèles de séance sont modifiables : exercices, séries, récup, et le coach IA peut les recomposer.']},
  {v:'1.5',d:'18 déc. 2026',items:['Une fenêtre vous prévient dès qu\'une nouvelle version de l\'application est disponible.','Après chaque mise à jour, les nouveautés s\'affichent ici.']},
