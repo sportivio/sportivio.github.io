@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Coach entraînement</title>
 <meta name="claude:search" content="Application de coaching sportif : on choisit ses sports (natation, cyclisme, course, trail, musculation), le nombre de séances par semaine et ses objectifs, et un coach IA interne génère chaque semaine un plan d'entraînement différent. Les séances de musculation détaillent exercices, séries, temps de récupération et durée, avec un schéma du corps humain où les muscles travaillés sont en rouge. On peut aussi composer soi-même son programme en choisissant ses jours. Chaque séance peut être modifiée, ajoutée ou supprimée, composée par le coach IA, enregistrée comme modèle et reprogrammée à une autre date. Une fenêtre prévient quand une nouvelle version de l'application est disponible. Une bibliothèque de plus de 100 exercices et machines montre pour chacun un schéma départ-arrivée avec les muscles travaillés en rouge. Inclut un carnet d'entraînement et un chrono de récupération.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1840ff">
-<meta name="app-version" content="1.5">
+<meta name="app-version" content="1.6">
 <meta name="apple-mobile-web-app-title" content="Sportivio">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -176,7 +176,7 @@ textarea{min-height:80px}
 #chrono[hidden]{display:none}
 .ring{position:relative;width:200px;margin:4px auto 10px}
 .ring svg{width:200px;height:200px;transform:rotate(-90deg)}
-.ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring>div{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
 #ct{font:800 52px "Barlow Condensed",sans-serif;line-height:1}
 #cl{font-size:14px;color:var(--mute);max-width:150px}
 .pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
@@ -192,6 +192,48 @@ textarea{min-height:80px}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px)}
 #toast[hidden]{display:none}
 #toast button{background:none;border:0;color:var(--lime);font-weight:700;min-height:36px}
+/* ---------- mobile ---------- */
+@media(max-width:640px){
+  body{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+  .wrap{padding-inline:max(14px,env(safe-area-inset-left))}
+  header .wrap{padding-block:max(14px,env(safe-area-inset-top)) 14px}
+  header h1{font-size:28px}
+  header p{font-size:13px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0;gap:0;background:var(--bg);border-top:1px solid #ffffff1f;
+      padding:4px 4px env(safe-area-inset-bottom);box-shadow:0 -6px 20px #0005;overflow:visible}
+  nav a{flex:1 1 0;min-width:0;text-align:center;padding:12px 2px 10px;font-size:16px;border-radius:10px;color:var(--ink);opacity:.65;
+        display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.05;white-space:nowrap}
+  nav a::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+  nav a[aria-current=page]{background:none;color:var(--lime);opacity:1}
+  nav a[data-v=semaine]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+  nav a[data-v=profil]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6'/%3E%3C/svg%3E")}
+  nav a[data-v=carnet]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'/%3E%3Cpath d='M8 8h7M8 12h7'/%3E%3C/svg%3E")}
+  nav a[data-v=exercices]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 7v10M17 7v10M4 9v6M20 9v6M7 12h10'/%3E%3C/svg%3E")}
+  #fab{bottom:calc(84px + env(safe-area-inset-bottom));right:12px;min-height:50px;padding:6px 18px;font-size:20px}
+  #chrono{right:8px;left:8px;width:auto;bottom:calc(146px + env(safe-area-inset-bottom));max-height:calc(100dvh - 170px);overflow:auto;padding:14px}
+  .ring,.ring svg{width:170px}.ring svg{height:170px}#ct{font-size:44px}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom));left:12px;right:96px;transform:none;max-width:none;justify-content:space-between}
+  #upd{place-items:end center;padding:0}
+  #upd>div{width:100%;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom);max-height:90dvh;overflow:auto}
+  #upd .row .btn{flex:1}
+  h2{font-size:26px}
+  #wTitle{font-size:22px}
+  .aibox{padding:12px}
+  .aibox label{flex:1 1 calc(50% - 10px);min-width:0}
+  .aibox select{min-width:0;width:100%}
+  .aibox .btn{flex:1 1 100%}
+  .histh{flex-direction:column;align-items:stretch}
+  .histh>.row{max-width:none!important;flex-wrap:nowrap}
+  .histh select,.histh input{max-width:none!important;flex:1;min-width:0}
+  .model .row .btn{flex:1}
+  .model input[data-mname]{max-width:none!important;width:100%}
+  .foot{flex-wrap:wrap}.foot .btn{flex:1}.foot [data-delsess]{flex-basis:100%;margin-left:0!important}
+  input,select,textarea{font-size:16px}
+  .why{padding:12px 14px;font-size:15px;line-height:1.45}
+  .why ul{padding-left:18px}
+  #xGroup,#xEq{flex:1 1 calc(50% - 6px);min-width:0;max-width:none!important}
+  #xText{flex-basis:100%;max-width:none!important}
+}
 @media(prefers-reduced-motion:no-preference){#ring2{transition:stroke-dashoffset .25s linear}}
 </style>
 </head>
@@ -299,7 +341,7 @@ textarea{min-height:80px}
         </form>
       </div>
     </div>
-    <div class="row" style="justify-content:space-between;margin-top:30px">
+    <div class="row histh" style="justify-content:space-between;margin-top:30px">
       <h3>Historique</h3>
       <div class="row" style="flex:1;justify-content:flex-end;max-width:520px">
         <select id="fSport" aria-label="Filtrer par sport" style="max-width:180px"></select>
@@ -872,10 +914,12 @@ function scheduleModel(id,date,weekly){
 }
 function renderModels(){
   const man=S.profile?.mode==='manuel',today=ymd(new Date());
-  $('models').innerHTML=S.models.length?[...S.models].sort((a,b)=>(b.ts||0)-(a.ts||0)).map(m=>{const sp=SP[m.sport]||SP.course;return`<div class="model" data-mid="${esc(m.id)}"><span class="bar" style="background:${sp.c}"></span><div>
+  $('models').innerHTML=S.models.length?[...S.models].sort((a,b)=>(b.ts||0)-(a.ts||0)).map(m=>{const sp=SP[m.sport]||SP.course;
+    if(draft?._model&&editId===m.id)return`<div class="model" data-mid="${esc(m.id)}"><span class="bar" style="background:${SP[draft.sport].c}"></span><div><h3 style="margin-bottom:8px">Modifier le modèle « ${esc(m.name)} »</h3>${editorHTML(draft)}</div></div>`;
+    return`<div class="model" data-mid="${esc(m.id)}"><span class="bar" style="background:${sp.c}"></span><div>
     <div class="row"><input type="text" data-mname value="${esc(m.name)}" aria-label="Nom du modèle" style="max-width:320px"><span class="tag" style="background:${sp.c}">${sp.n}</span><span class="muted small">${m.exs?m.exs.length+' exercice'+(m.exs.length>1?'s':''):m.blocks.length+' bloc'+(m.blocks.length>1?'s':'')} · ${fmt(durOf(m))}</span></div>
     ${m.exs?`<p class="small muted" style="margin:6px 0">${m.exs.map(e=>esc(e.n)).join(' · ')}</p>`:''}
-    <div class="row" style="margin-top:6px"><label class="small" style="display:flex;flex-direction:column;gap:2px;font-weight:600">Date<input type="date" data-mdate value="${today}"></label>${man?'<label class="once"><input type="checkbox" data-mweek> Chaque semaine</label>':''}<button class="btn sm pri" data-mgo>Programmer</button><button class="btn sm" data-mdel>Supprimer</button></div></div></div>`}).join(''):'<div class="empty">Aucun modèle pour l\'instant.</div>';
+    <div class="row" style="margin-top:6px"><label class="small" style="display:flex;flex-direction:column;gap:2px;font-weight:600">Date<input type="date" data-mdate value="${today}"></label>${man?'<label class="once"><input type="checkbox" data-mweek> Chaque semaine</label>':''}<button class="btn sm pri" data-mgo>Programmer</button><button class="btn sm" data-medit>Modifier</button><button class="btn sm" data-mdel>Supprimer</button></div></div></div>`}).join(''):'<div class="empty">Aucun modèle pour l\'instant.</div>';
 }
 let editId=null,draft=null;
 const DAYL=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
@@ -895,7 +939,7 @@ function editorHTML(d){
    :d.blocks.map((b,j)=>`<div class="er b"><label>Minutes<input type="number" min="1" max="600" data-b="0" data-j="${j}" value="${esc(b[0])}"></label><label class="w2">Consigne<input type="text" data-b="1" data-j="${j}" value="${esc(b[1])}" placeholder="Ex. 3 × 10 min allure seuil"></label><button type="button" class="btn sm" data-rm="${j}">Retirer</button></div>`).join('');
   return`<div class="ed"><div class="form">
     <label>Sport<select data-f="sport">${OPT(Object.entries(SP).map(([k,v])=>[k,v.n]),d.sport)}</select></label>
-    <label>Jour<select data-f="day">${OPT(DAYL.map((l,i)=>[i,l]),d.day)}</select></label>
+    ${d._model?'':`<label>Jour<select data-f="day">${OPT(DAYL.map((l,i)=>[i,l]),d.day)}</select></label>`}
     <label class="w">Titre<input type="text" data-f="title" value="${esc(d.title)}"></label>
     <label>Intensité<select data-f="int">${OPT(['Facile','Modéré','Difficile'].map(x=>[x,x]),d.int)}</select></label>
     <div><span class="small muted">Durée estimée</span><div class="big" id="edDur" style="text-align:left">${fmt(durOf(d))}</div></div></div>
@@ -904,8 +948,8 @@ function editorHTML(d){
     ${S.models.length?`<label>Ou partir d'un modèle<select data-ai="model"><option value="">Choisir…</option>${OPT(S.models.map(m=>[m.id,m.name]),'')}</select></label>`:''}</div>
     <h4 style="margin:20px 0 0;font-size:17px">${mu?'Exercices':'Déroulé de la séance'}</h4>${rows||`<p class="muted">${mu?'Aucun exercice pour l\'instant.':'Aucun bloc pour l\'instant.'}</p>`}
     <div class="foot"><button type="button" class="btn sm" data-add>${mu?'Ajouter un exercice':'Ajouter un bloc'}</button></div>
-    ${S.profile?.mode==='manuel'&&!d._new?`<label class="once"><input type="checkbox" data-f="once"${d.once?' checked':''}> Uniquement cette semaine</label>`:''}
-    <div class="foot"><button type="button" class="btn pri" data-save>Enregistrer</button><button type="button" class="btn" data-cancel>Annuler</button><button type="button" class="btn" data-delsess style="margin-left:auto">Supprimer la séance</button></div></div>`;
+    ${S.profile?.mode==='manuel'&&!d._new&&!d._model?`<label class="once"><input type="checkbox" data-f="once"${d.once?' checked':''}> Uniquement cette semaine</label>`:''}
+    <div class="foot"><button type="button" class="btn pri" data-save>Enregistrer</button><button type="button" class="btn" data-cancel>Annuler</button><button type="button" class="btn" data-delsess style="margin-left:auto">${d._model?'Supprimer le modèle':'Supprimer la séance'}</button></div></div>`;
 }
 function edIn(e){const t=e.target;if(!draft||!t.closest('.ed'))return;
   if(t.dataset.ai){if(t.dataset.ai==='model'&&e.type==='change'&&t.value)fromModel(t.value);return}
@@ -918,6 +962,7 @@ function edIn(e){const t=e.target;if(!draft||!t.closest('.ed'))return;
   if(t.dataset.b!=null)draft.blocks[j][+t.dataset.b]=t.dataset.b==='0'?Math.max(0,+t.value||0):t.value;
   $('edDur').textContent=fmt(durOf(draft));
 }
+function confirmLeave(){editId=null;draft=null;return true}
 function startEdit(s){editId=s.id;draft=JSON.parse(JSON.stringify(s));if(draft.pon)draft.once=true;renderWeek();document.querySelector('.ed')?.closest('details')?.scrollIntoView({block:'start'})}
 function cleanSess(d){d=JSON.parse(JSON.stringify(d));const once=!!d.once,isNew=!!d._new;delete d._new;delete d.once;
   if(d.exs)d.exs.forEach(e=>{e.sets=Math.min(10,Math.max(1,e.sets|0));e.rest=Math.max(0,e.rest|0)});
@@ -928,7 +973,13 @@ function restore(key,sn){for(const k of new Set([...Object.keys(S.weeks),...Obje
 /* répercute un changement du programme sur les semaines qui ont des changements ponctuels */
 function syncWeeks(tid,t){for(const k of Object.keys(S.weeks)){const l=[...S.weeks[k].sessions],i=l.findIndex(x=>x.tid===tid);if(i>=0&&l[i].pon)continue;
   if(t){const v={...JSON.parse(JSON.stringify(t)),id:k+'-'+tid};i<0?l.push(v):l[i]=v}else if(i>=0)l.splice(i,1);else continue;setWeek(k,l)}}
-function commitEdit(){
+function commitModel(){
+  const old=S.models.find(x=>x.id===draft.id);const {d}=cleanSess(draft);delete d._model;delete d.day;delete d.slot;delete d.tid;delete d.dur;
+  const m={...old,sport:d.sport,title:d.title,int:d.int,name:old.name===old.title&&d.title?d.title:old.name};delete m.exs;delete m.blocks;delete m.rpe;Object.assign(m,d.exs?{exs:d.exs,rpe:d.rpe||''}:{blocks:d.blocks});
+  putModel(m);editId=null;draft=null;renderWeek();toast(`Modèle « ${m.name} » modifié`,()=>{putModel(old);renderWeek()});
+}
+function startModelEdit(id){const m=S.models.find(x=>x.id===id);if(!m)return;editId=m.id;draft={...JSON.parse(JSON.stringify(m)),_model:true,day:0};renderWeek();document.querySelector('#models .ed')?.closest('.model')?.scrollIntoView({block:'start'})}
+function commitEdit(){if(draft._model)return commitModel();
   const key=ymd(monday(S.off)),sn=snapshot(),{d,once,isNew}=cleanSess(draft);
   if(S.profile.mode==='manuel'&&!once){
     const t={...d};delete t.id;delete t.pon;const tpl=S.profile.template||(S.profile.template=[]),i=tpl.findIndex(x=>x.tid===t.tid);i<0?tpl.push(t):tpl[i]=t;saveProfile();
@@ -939,6 +990,7 @@ function commitEdit(){
   toast(isNew?'Séance ajoutée':'Séance modifiée',()=>restore(key,sn));
 }
 function deleteSess(){
+  if(draft._model){const m=S.models.find(x=>x.id===draft.id);editId=null;draft=null;delModel(m.id);renderWeek();toast('Modèle supprimé',()=>{putModel(m);renderWeek()});return}
   const key=ymd(monday(S.off)),sn=snapshot(),{id,tid,_new:isNew,once}=draft;
   editId=null;draft=null;
   if(!isNew){
@@ -1051,7 +1103,16 @@ $('tUndo').onclick=()=>{undoFn?.();$('toast').hidden=true};
 $('prevW').onclick=()=>{S.off--;renderWeek()};$('nextW').onclick=()=>{S.off++;renderWeek()};
 $('regen').onclick=()=>{const k=ymd(monday(S.off)),pv=S.profile.variants[k]||0,pw=S.weeks[k]?.sessions||null;S.profile.variants[k]=pv+1;setWeek(k,null);editId=null;draft=null;saveProfile();render();toast('Nouvelle proposition générée',()=>{S.profile.variants[k]=pv;setWeek(k,pw);saveProfile();render()})};
 $('addS').onclick=()=>{const mon=monday(S.off),today=new Date();today.setHours(0,0,0,0);newSess(S.off===0?Math.min(6,Math.max(0,Math.round((today-mon)/864e5))):0)};
-$('models').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const row=b.closest('[data-mid]'),id=row.dataset.mid;
+function edClick(e){const b=e.target.closest('button');if(!b||!draft)return;
+    if(b.hasAttribute('data-aigo'))return aiFill(b.closest('.ed'));
+    if(b.hasAttribute('data-add')){if(draft.exs){const E=exBy('Développé couché barre');draft.exs.push({n:E.n,m:E.m,tip:E.tip,sets:3,reps:'8–12',rest:90})}else draft.blocks.push([10,'']);renderWeek();return}
+    if(b.dataset.rm!=null){(draft.exs||draft.blocks).splice(+b.dataset.rm,1);renderWeek();return}
+    if(b.hasAttribute('data-save'))return commitEdit();
+    if(b.hasAttribute('data-cancel')){editId=null;draft=null;renderWeek();return}
+    if(b.hasAttribute('data-delsess'))return deleteSess();}
+$('models').addEventListener('input',edIn);$('models').addEventListener('change',edIn);
+$('models').addEventListener('click',e=>{if(e.target.closest('.ed'))return edClick(e);const b=e.target.closest('button');if(!b)return;const row=b.closest('[data-mid]'),id=row.dataset.mid;
+  if(b.hasAttribute('data-medit')){if(editId&&!confirmLeave())return;startModelEdit(id);return}
   if(b.hasAttribute('data-mgo'))scheduleModel(id,row.querySelector('[data-mdate]').value,!!row.querySelector('[data-mweek]')?.checked);
   if(b.hasAttribute('data-mdel')){const m=S.models.find(x=>x.id===id);delModel(id);renderModels();toast('Modèle supprimé',()=>{putModel(m);renderModels()})}});
 $('models').addEventListener('change',e=>{if(e.target.hasAttribute('data-mname')){const id=e.target.closest('[data-mid]').dataset.mid,m=S.models.find(x=>x.id===id),v=e.target.value.trim();if(m&&v){putModel({...m,name:v})}}});
@@ -1063,13 +1124,8 @@ $('sessions').addEventListener('click',e=>{
   const r=e.target.closest('[data-rest]');if(r){cStart(+r.dataset.rest,r.dataset.n);openC(true);return}
   const mo=e.target.closest('[data-model]');if(mo){const s=plan.sessions.find(x=>x.id===mo.dataset.model);if(s)saveAsModel(s);return}
   const es=e.target.closest('[data-edits]');if(es){const s=plan.sessions.find(x=>x.id===es.dataset.edits);if(s)startEdit(s);return}
-  if(e.target.closest('.ed')){const b=e.target.closest('button');if(!b)return;
-    if(b.hasAttribute('data-aigo'))return aiFill(b.closest('.ed'));
-    if(b.hasAttribute('data-add')){if(draft.exs){const E=exBy('Développé couché barre');draft.exs.push({n:E.n,m:E.m,tip:E.tip,sets:3,reps:'8–12',rest:90})}else draft.blocks.push([10,'']);renderWeek();return}
-    if(b.dataset.rm!=null){(draft.exs||draft.blocks).splice(+b.dataset.rm,1);renderWeek();return}
-    if(b.hasAttribute('data-save'))return commitEdit();
-    if(b.hasAttribute('data-cancel')){editId=null;draft=null;renderWeek();return}
-    if(b.hasAttribute('data-delsess'))return deleteSess();return}
+  if(e.target.closest('.ed'))return edClick(e);
+
   const l=e.target.closest('[data-log]');if(l){const s=plan.sessions.find(x=>x.id===l.dataset.log);editing=null;$('fTitle').textContent='Noter la séance';$('lCancel').hidden=true;
     $('lDate').value=ymd(addD(monday(S.off),s.day));$('lSport').value=s.sport;$('lTitle').value=s.title;$('lDur').value=s.dur;$('lDist').value='';$('lNotes').value=s.exs?s.exs.map(x=>`${x.n} : ${x.sets}×${x.reps} @ … kg`).join('\n'):'';$('lf').dataset.plan=s.id;pendingSess=JSON.parse(JSON.stringify(s));location.hash='carnet';setTimeout(()=>$('lDur').focus(),50)}
 });
@@ -1114,6 +1170,7 @@ addEventListener('claude:export',e=>e.detail?.setRows?.('#list',[...S.log].sort(
 /* ---------- mises à jour de l'application ---------- */
 const VER=document.querySelector('meta[name=app-version]')?.content||'0';
 const CHANGES=[
+ {v:'1.6',d:'18 déc. 2026',items:['Application entièrement adaptée au téléphone : barre d\'onglets en bas de l\'écran, chrono, formulaires et fenêtres repensés.','Vos modèles de séance sont modifiables : exercices, séries, récup, et le coach IA peut les recomposer.']},
  {v:'1.5',d:'18 déc. 2026',items:['Une fenêtre vous prévient dès qu\'une nouvelle version de l\'application est disponible.','Après chaque mise à jour, les nouveautés s\'affichent ici.']},
  {v:'1.4',d:'18 déc. 2026',items:['Le coach IA peut composer une séance même dans votre programme perso (pectoraux, dos, jambes, fractionné…).','Avis du coach sur votre programme : repos, équilibre, volume par muscle.','Modèles de séance : enregistrez une séance et reprogrammez-la à la date de votre choix ou chaque semaine.']},
  {v:'1.3',d:'18 déc. 2026',items:['Créez votre propre programme en choisissant vos jours.','129 exercices de musculation, dont 33 sur machine, avec un schéma départ → arrivée et les muscles en rouge.']}
