@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1840ff">
-<meta name="app-version" content="1.8">
+<meta name="app-version" content="1.8.1">
 <meta name="apple-mobile-web-app-title" content="Sportivio">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -897,7 +897,7 @@ function renderWeek(){
       inner=`<div class="split"><div>${bodyHTML(scoreEx(s.exs))}</div><div>
         <p style="margin-top:0"><b>Échauffement 8 min</b> : 5 min de rameur ou vélo + mobilité articulaire, puis 2 séries légères du premier exercice.${s.rpe?` <b>Intensité :</b> ${esc(s.rpe)}.`:''} Temps de récup cumulé : ${fmt(Math.round(totRest/60))}.</p>
         ${s.exs.length?s.exs.map((e,j)=>`<div class="ex"><div><h4>${j+1}. ${esc(e.n)}</h4><div class="mus">${e.m.map(m=>MN[m]).join(' · ')}</div><div class="tip">${esc(e.tip)}</div></div><div class="prs">${e.sets} × ${esc(e.reps)}<small>récup ${sec(e.rest)}</small></div>
-        <div class="sets">${Array.from({length:e.sets},(_,k)=>`<label><input type="checkbox" data-s="${s.id}" data-e="${j}" data-k="${k}" data-r="${e.rest}" data-n="${esc(e.n)}" ${setsDone[j+'-'+k]?'checked':''} aria-label="${esc(e.n)} série ${k+1}"><span>${k+1}</span></label>`).join('')}<button class="btn sm" data-rest="${e.rest}" data-n="${esc(e.n)}">Récup ${sec(e.rest)}</button></div><div class="exfig">${exFig(e.n)}</div></div>`).join(''):'<p class="muted">Aucun exercice : utilisez « Modifier la séance » pour en ajouter.</p>'}
+        <div class="sets">${Array.from({length:e.sets},(_,k)=>`<label><input type="checkbox" data-s="${s.id}" data-e="${j}" data-k="${k}" data-r="${e.rest}" data-n="${esc(e.n)}" ${setsDone[j+'-'+k]?'checked':''} aria-label="${esc(e.n)} série ${k+1}"><span>${k+1}</span></label>`).join('')}<button class="btn sm" data-rest="${e.rest}" data-n="${esc(e.n)}">Récup ${sec(e.rest)}</button></div></div>`).join(''):'<p class="muted">Aucun exercice : utilisez « Modifier la séance » pour en ajouter.</p>'}
         <p class="small muted">Retour au calme 4 min : étirements des muscles travaillés. Cochez une série terminée pour lancer automatiquement le chrono de récup.</p></div></div>`;
     }else{
       inner=`<div class="split"><div>${bodyHTML(SPORT_MUS[s.sport])}</div><div><ol class="steps">${s.blocks.map(([m,t])=>`<li><b>${fmt(+m||0)}</b><span>${esc(t)}</span></li>`).join('')}</ol></div></div>`;
@@ -1235,6 +1235,7 @@ addEventListener('claude:export',e=>e.detail?.setRows?.('#list',[...S.log].sort(
 /* ---------- mises à jour de l'application ---------- */
 const VER=document.querySelector('meta[name=app-version]')?.content||'0';
 const CHANGES=[
+ {v:'1.8.1',d:'18 déc. 2026',items:['Les séances de « Ma semaine » sont plus compactes : les schémas d\'exécution restent disponibles dans l\'onglet Exercices et dans l\'éditeur de séance.']},
  {v:'1.8',d:'18 déc. 2026',items:['Bouton « Supprimer la séance » sous chaque séance (cette semaine seulement ou toutes les semaines pour votre programme).','Bouton « Créer une séance modèle » pour composer un modèle de zéro.','Boutons des séances adaptés au téléphone.']},
  {v:'1.7.1',d:'18 déc. 2026',items:['Les boutons des modèles de séance (Programmer, Modifier, Supprimer) sont adaptés au téléphone.']},
  {v:'1.7',d:'18 déc. 2026',items:['Réorganisez vos séances : les flèches ↑ ↓ déplacent un exercice avant ou après un autre (aussi dans les modèles).']},
